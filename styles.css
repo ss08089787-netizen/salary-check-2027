@@ -731,3 +731,13 @@ input[type="date"].num-input { font-size: 15px; font-weight: 600; }
 
 .seg span { line-height: 1.22; gap: 1px; }
 .seg span small { line-height: 1.15; display: block; }
+
+/* 모바일 가로 넘침 방지 */
+.grid > *, .card { min-width: 0; }
+.mini-grid > *, .mini-grid-3 > * { min-width: 0; }
+input[type="date"].num-input { min-width: 0; padding: 10px 8px; font-size: 14px; }
+@media (max-width: 400px) {
+  .mini-grid { gap: 8px; }
+  .mini-grid .field, .mini-grid-3 .field { min-width: 0; }
+  input[type="date"].num-input { font-size: 13px; padding: 10px 6px; }
+}

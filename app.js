@@ -133,6 +133,7 @@
         else if (e.key === 'End') { e.preventDefault(); tabs[tabs.length - 1].focus(); activate(tabs[tabs.length - 1]); }
       });
     });
+    return activate;
   }
 
   /* ---------- clipboards ---------- */
@@ -628,12 +629,30 @@
   }
 
   /* ---------- init ---------- */
+  function applyDeepLink(activateTab) {
+    try {
+      var q = new URLSearchParams(window.location.search);
+      if (q.get('tab') === 'severance' && activateTab) activateTab($('#tab-severance'));
+      var hire = $('#hireDate'), leave = $('#leaveDate');
+      if (q.get('hire') && parseDate(q.get('hire'))) hire.value = q.get('hire');
+      if (q.get('leave') && parseDate(q.get('leave'))) leave.value = q.get('leave');
+      if (q.get('pay1')) { pay1Input.setAmount(Number(q.get('pay1')) || 0); pay1Input.dispatchEvent(new Event('input')); }
+      if (q.get('pay2')) { var e2 = $('#pay2'); e2.setAmount(Number(q.get('pay2')) || 0); e2.dataset.touched = '1'; }
+      if (q.get('pay3')) { var e3 = $('#pay3'); e3.setAmount(Number(q.get('pay3')) || 0); e3.dataset.touched = '1'; }
+      if (q.get('bonus')) { bonusInput.setAmount(Number(q.get('bonus')) || 0); }
+      if (q.get('leavePay')) { leavePayInput.setAmount(Number(q.get('leavePay')) || 0); }
+      if (q.get('weekly') !== null && q.get('weekly') !== '') { $('#weeklyHours').value = String(Number(q.get('weekly')) || 0); }
+      renderSeverance();
+    } catch (e) { /* noop */ }
+  }
+
   function init() {
     initTheme();
-    initTabs();
+    var activateTab = initTabs();
     loadTax();
     initSalary();
     initSeverance();
+    applyDeepLink(activateTab);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

@@ -654,6 +654,10 @@
     initSeverance();
     applyDeepLink(activateTab);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function boot() {
+    try { init(); document.documentElement.dataset.js = 'ok'; }
+    catch (e) { document.documentElement.dataset.js = 'err:' + (e && e.message ? e.message : e); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();

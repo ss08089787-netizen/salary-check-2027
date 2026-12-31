@@ -597,10 +597,10 @@
     return lines.join('\n');
   }
 
-  var pay1Input, bonusInput, leavePayInput;
+  var pay1Input, pay2Input, pay3Input, bonusInput, leavePayInput;
   function initSeverance() {
     pay1Input = $('#pay1');
-    var pay2Input = $('#pay2'), pay3Input = $('#pay3');
+    pay2Input = $('#pay2'); pay3Input = $('#pay3');
     setupAmount(pay1Input); setupAmount(pay2Input); setupAmount(pay3Input);
     bonusInput = $('#bonus'); leavePayInput = $('#leavePay');
     setupAmount(bonusInput); setupAmount(leavePayInput);

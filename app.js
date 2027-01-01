@@ -628,6 +628,110 @@
     renderSeverance();
   }
 
+  /* =========================================================
+     유입 경로(?ref=·utm_*) → 크몽 CTA UTM 자동 부착
+     ?ref=xxx 로 들어오면 utm_source=xxx · utm_campaign=salary_check_2027 로 붙는다.
+     개인정보 수집 0 · 서버 전송 없음 · sessionStorage에만 임시 저장
+     ========================================================= */
+  var ATTR_KEY = 'salary2027-attr-v1';
+  var ATTR_CAMPAIGN = 'salary_check_2027';
+  var REF_MAP = {
+    hub:           { source: 'hub', medium: 'referral' },
+    thread_salary: { source: 'threads', medium: 'thread_salary' },
+    threads:       { source: 'threads', medium: 'organic' },
+    threads_bio:   { source: 'threads', medium: 'bio' },
+    kin:           { source: 'naver_kin', medium: 'answer' },
+    blog:          { source: 'naver_blog', medium: 'post' },
+    slack:         { source: 'slack', medium: 'internal' }
+  };
+
+  function cleanParam(v, max) {
+    if (!v) return '';
+    v = String(v).trim().toLowerCase().replace(/[^a-z0-9_\-]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
+    return v.slice(0, max || 40);
+  }
+
+  function parseSearch(search) {
+    var out = {};
+    var s = String(search || '');
+    if (s.charAt(0) === '?') s = s.slice(1);
+    if (!s) return out;
+    s.split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = i === -1 ? kv : kv.slice(0, i);
+      var v = i === -1 ? '' : kv.slice(i + 1);
+      try { k = decodeURIComponent(k.replace(/\+/g, ' ')); v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { /* noop */ }
+      out[k] = v;
+    });
+    return out;
+  }
+
+  /* URL 검색어·저장값(JSON)에서 유입 속성 결정 (순수 함수) */
+  function resolveAttribution(search, savedJson) {
+    var q = parseSearch(search);
+    var ref = cleanParam(q.ref, 40);
+    var us = cleanParam(q.utm_source, 40);
+    var um = cleanParam(q.utm_medium, 40);
+    var uc = cleanParam(q.utm_campaign, 40);
+    if (ref || us || um || uc) {
+      var mapped = ref && REF_MAP[ref] ? REF_MAP[ref] : null;
+      return {
+        ref: ref,
+        source: us || (mapped ? mapped.source : (ref || 'direct')),
+        medium: um || (mapped ? mapped.medium : (ref ? 'referral' : 'organic')),
+        campaign: uc || ATTR_CAMPAIGN
+      };
+    }
+    if (savedJson) {
+      try {
+        var saved = typeof savedJson === 'string' ? JSON.parse(savedJson) : savedJson;
+        if (saved && (saved.ref || saved.source)) {
+          return {
+            ref: cleanParam(saved.ref, 40),
+            source: cleanParam(saved.source, 40) || 'direct',
+            medium: cleanParam(saved.medium, 40) || 'organic',
+            campaign: cleanParam(saved.campaign, 40) || ATTR_CAMPAIGN
+          };
+        }
+      } catch (e) { /* noop */ }
+    }
+    return { ref: '', source: 'direct', medium: 'organic', campaign: ATTR_CAMPAIGN };
+  }
+
+  function buildCtaUrl(id, place, attr) {
+    var cid = cleanParam(id, 20);
+    var plc = cleanParam(place, 20) || 'cta';
+    var a = attr || { source: 'direct', medium: 'organic', campaign: ATTR_CAMPAIGN };
+    return 'https://kmong.com/gig/' + cid +
+      '?utm_source=' + encodeURIComponent(a.source) +
+      '&utm_medium=' + encodeURIComponent(a.medium) +
+      '&utm_campaign=' + encodeURIComponent(a.campaign) +
+      '&utm_content=' + encodeURIComponent(cid + '_' + plc);
+  }
+
+  function loadAttr() {
+    var saved = null;
+    try { saved = sessionStorage.getItem(ATTR_KEY); } catch (e) { saved = null; }
+    var attr = resolveAttribution(window.location.search, saved);
+    if (window.location.search) {
+      try { sessionStorage.setItem(ATTR_KEY, JSON.stringify(attr)); } catch (e) { /* noop */ }
+    }
+    return attr;
+  }
+
+  function applyCtaAttribution() {
+    var attr = loadAttr();
+    $$('a[data-cta]').forEach(function (a) {
+      var id = a.getAttribute('data-cta');
+      var place = a.getAttribute('data-cta-place') || 'cta';
+      a.href = buildCtaUrl(id, place, attr);
+      a.setAttribute('data-cta-ref', attr.ref || 'direct');
+    });
+    document.documentElement.setAttribute('data-cta-ref', attr.ref || 'direct');
+    document.documentElement.setAttribute('data-cta-source', attr.source);
+  }
+
   /* ---------- init ---------- */
   function applyDeepLink(activateTab) {
     try {
@@ -648,6 +752,7 @@
 
   function init() {
     initTheme();
+    applyCtaAttribution();
     var activateTab = initTabs();
     loadTax();
     initSalary();

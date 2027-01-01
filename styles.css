@@ -674,7 +674,7 @@ tr:last-child td { border-bottom: 0; }
 }
 
 @media print {
-  .site-header, .tabs, .cta, .site-footer, .result-actions, .icon-btn { display: none !important; }
+  .site-header, .tabs, .cta, .site-footer, .result-actions, .icon-btn, .result-cta { display: none !important; }
   body { background: #fff; }
   .card { box-shadow: none; }
 }
@@ -704,6 +704,25 @@ input[type="date"].num-input { font-size: 15px; font-weight: 600; }
 
 .badge-good, .badge-warn, .badge-normal { }
 .result-sub strong { color: var(--text); font-weight: 800; }
+
+/* 결과 첫 화면용 컴팩트 CTA (모바일 390px에서 추가 스크롤 0 목표) */
+.result-cta {
+  margin: 0 0 12px; padding: 11px 12px;
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface-2);
+}
+.result-cta-label {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+  margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--text-2); line-height: 1.45;
+}
+.rc-badge {
+  display: inline-block; padding: 1px 7px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .02em; line-height: 1.5;
+  color: var(--muted); background: var(--surface); border: 1px solid var(--border);
+}
+.rc-sep { color: var(--muted); }
+.result-cta-links { display: grid; gap: 7px; }
+.result-cta .rc-btn { min-height: 42px; padding: 9px 12px; border-radius: 11px; font-size: 13px; line-height: 1.35; }
 
 .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .pill {

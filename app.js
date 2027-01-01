@@ -699,11 +699,16 @@
     return { ref: '', source: 'direct', medium: 'organic', campaign: ATTR_CAMPAIGN };
   }
 
+  var CTA_BASE = {
+    t7: 'https://www.postype.com/@lacointechnote/post/24091010'
+  };
+
   function buildCtaUrl(id, place, attr) {
     var cid = cleanParam(id, 20);
     var plc = cleanParam(place, 20) || 'cta';
     var a = attr || { source: 'direct', medium: 'organic', campaign: ATTR_CAMPAIGN };
-    return 'https://kmong.com/gig/' + cid +
+    var base = CTA_BASE[cid] || ('https://kmong.com/gig/' + cid);
+    return base +
       '?utm_source=' + encodeURIComponent(a.source) +
       '&utm_medium=' + encodeURIComponent(a.medium) +
       '&utm_campaign=' + encodeURIComponent(a.campaign) +
